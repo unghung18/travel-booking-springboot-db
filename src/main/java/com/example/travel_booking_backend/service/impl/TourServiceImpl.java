@@ -48,7 +48,7 @@ public class TourServiceImpl implements TourService {
     DestinationMapper destinationMapper;
 
     public Page<TourResponseDto> getList(String search, List<Integer> destinationIds, Pageable pageable) {
-        
+
         // Search
         boolean hasDestination =
                 destinationIds != null && !destinationIds.isEmpty();
@@ -193,6 +193,7 @@ public class TourServiceImpl implements TourService {
         return tourId;
     }
 
+    @Transactional
     public void delete(Integer id) {
         if (!tourRepository.existsById(id)) {
             throw new AppException(ErrorCode.NOT_EXISTED);

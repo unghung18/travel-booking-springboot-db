@@ -36,12 +36,13 @@ public class DetinationServiceImpl implements DestinationService {
     public Page<Destination> getList(String search, Pageable pageable) {
         Page<Destination> destinations;
 
-        if(search == null || search.isBlank()) destinations = destinationRepository.findAll(pageable);
+        if (search == null || search.isBlank()) destinations = destinationRepository.findAll(pageable);
         else destinations = destinationRepository.findByNameContaining(search, pageable);
 
-        return  destinations;
+        return destinations;
     }
-  // Cần transactional để khi insert destination OK nhưng insert section FAIL → rollback
+
+    // Cần transactional để khi insert destination OK nhưng insert section FAIL → rollback
     @Transactional
     public Integer create(DestinationCreateRequestDto requestDto) {
 
@@ -54,7 +55,7 @@ public class DetinationServiceImpl implements DestinationService {
 
         List<DestinationSection> sections = new ArrayList<>();
 
-        for(DestinationSectionCreateRequestDto section: requestDto.getSections()) {
+        for (DestinationSectionCreateRequestDto section : requestDto.getSections()) {
 
             DestinationSection sectionEntity = DestinationSection.builder()
                     .title(section.getTitle())
@@ -75,17 +76,22 @@ public class DetinationServiceImpl implements DestinationService {
 
         destinationMapper.updateFromDto(requestDto, destinationEntity);
         return destinationRepository.save(destinationEntity).getId();
-    };
+    }
 
+    ;
+
+    @Transactional
     public void delete(Integer id) {
-        if(destinationRepository.existsById(id)) destinationRepository.deleteById(id);
-        else throw new AppException(ErrorCode.NOT_EXISTED);
+        if (destinationRepository.existsById(id)) {
+            destinationRepository.deleteById(id);
+            destinationSectionRepository.deleteByDestinationId(id);
+        } else throw new AppException(ErrorCode.NOT_EXISTED);
     }
 
     public DestinationResponseDto detail(Integer id) {
-       Destination destinationEntity = destinationRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.NOT_EXISTED));
+        Destination destinationEntity = destinationRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.NOT_EXISTED));
 
-       List<DestinationSection> sections = destinationSectionRepository.findByDestinationId(id);
+        List<DestinationSection> sections = destinationSectionRepository.findByDestinationId(id);
 
         DestinationResponseDto response =
                 destinationMapper.toResponse(destinationEntity);
@@ -98,5 +104,7 @@ public class DetinationServiceImpl implements DestinationService {
 
         return response;
 
-    };
- }
+    }
+
+    ;
+}
